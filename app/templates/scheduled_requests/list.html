@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <!-- Page Header -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <div class="page-title-right">
+                            <div class="d-flex gap-2">
+                                <select class="form-select" id="statusFilter" onchange="filterByStatus(this.value)">
+                                    <option value="">All Statuses</option>
+                                    <option value="scheduled" {% if status_filter == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                                    <option value="accepted" {% if status_filter == 'accepted' %}selected{% endif %}>Accepted</option>
+                                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                </select>
+                            </div>
+                        </div>
+                        <h4 class="page-title">Scheduled Requests</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="text-muted fw-normal mt-0">Total Scheduled</h5>
+                            <h3 class="my-2">{{ total_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Requests Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-centered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Customer</th>
+                                            <th>Pickup</th>
+                                            <th>Dropoff</th>
+                                            <th>Scheduled Date</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for request in scheduled_requests %}
+                                        <tr>
+                                            <td>
+                                                <a href="{% url 'scheduled_request_detail' request.id %}">
+                                                    {{ request.id|slice:":8" }}...
+                                                </a>
+                                            </td>
+                                            <td>{{ request.userName|default:"N/A" }}</td>
+                                            <td>{{ request.pickupAddress|truncatechars:30 }}</td>
+                                            <td>{{ request.dropOffAddress|truncatechars:30 }}</td>
+                                            <td>{{ request.dateScheduled|default:"-" }}</td>
+                                            <td>₦{{ request.deliveryAmount|default:"0" }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if request.status == 'completed' %}success{% elif request.status == 'cancelled' %}danger{% elif request.status == 'accepted' %}primary{% else %}warning{% endif %}">
+                                                    {{ request.status|title }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'scheduled_request_detail' request.id %}" class="btn btn-sm btn-soft-primary">
+                                                    <i class="ri-eye-line"></i>
+                                                </a>
+                                                {% if request.status == 'scheduled' %}
+                                                <form method="post" action="{% url 'cancel_scheduled_request' request.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-soft-danger" onclick="return confirm('Cancel this request?')">
+                                                        <i class="ri-close-line"></i>
+                                                    </button>
+                                                </form>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="8" class="text-center py-4">
+                                                <i class="ri-calendar-todo-line fs-1 text-muted"></i>
+                                                <p class="text-muted mt-2">No scheduled requests found</p>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterByStatus(status) {
+    window.location.href = status ? `?status=${status}` : '?';
+}
+</script>
+{% endblock %}

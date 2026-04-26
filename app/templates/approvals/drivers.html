@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <div class="page-title-right">
+                            <a href="{% url 'approvals_dashboard' %}" class="btn btn-soft-primary">
+                                <i class="ri-arrow-left-line me-1"></i> Back to Dashboard
+                            </a>
+                        </div>
+                        <h4 class="page-title">Pending Driver Approvals</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                {% for driver in pending_drivers %}
+                                <div class="col-lg-6 col-xl-4 mb-4">
+                                    <div class="card border mb-0">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="avatar-sm rounded-circle bg-soft-primary">
+                                                    <span class="avatar-title text-primary">
+                                                        {{ driver.firstName|slice:":1"|upper }}{{ driver.lastName|slice:":1"|upper }}
+                                                    </span>
+                                                </div>
+                                                <div class="ms-3">
+                                                    <h5 class="mb-0">{{ driver.firstName }} {{ driver.lastName }}</h5>
+                                                    <p class="text-muted mb-0 small">{{ driver.email }}</p>
+                                                </div>
+                                            </div>
+                                            
+                                            <p class="mb-1"><i class="ri-phone-line me-1"></i> {{ driver.phoneNumber|default:"N/A" }}</p>
+                                            <p class="mb-2"><i class="ri-map-pin-line me-1"></i> {{ driver.city|default:"N/A" }}, {{ driver.country|default:"N/A" }}</p>
+                                            
+                                            {% if driver.documents %}
+                                            <div class="mb-3">
+                                                <small class="text-muted">Documents:</small>
+                                                <div class="d-flex gap-2 mt-1 flex-wrap">
+                                                    {% for key, value in driver.documents.items %}
+                                                        {% if value %}
+                                                        <a href="{{ value }}" target="_blank" class="badge bg-soft-info text-info">
+                                                            {{ key }}
+                                                        </a>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                            
+                                            <div class="d-flex gap-2">
+                                                <form method="post" action="{% url 'approve_driver' driver.id %}" class="flex-grow-1">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="approve">
+                                                    <button type="submit" class="btn btn-success w-100">
+                                                        <i class="ri-check-line me-1"></i> Approve
+                                                    </button>
+                                                </form>
+                                                <form method="post" action="{% url 'approve_driver' driver.id %}" class="flex-grow-1">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="reject">
+                                                    <button type="submit" class="btn btn-danger w-100">
+                                                        <i class="ri-close-line me-1"></i> Reject
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="col-12 text-center py-5">
+                                    <i class="ri-user-check-line fs-1 text-success"></i>
+                                    <h5 class="mt-3">All drivers approved!</h5>
+                                    <p class="text-muted">No pending driver approvals</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

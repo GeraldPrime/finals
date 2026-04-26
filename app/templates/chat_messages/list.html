@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <h4 class="page-title">Chat Monitoring</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="text-muted fw-normal mt-0">Drivers with Active Chats</h5>
+                            <h3 class="my-2">{{ total_drivers }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="text-muted fw-normal mt-0">Total Active Conversations</h5>
+                            <h3 class="my-2">{{ total_conversations }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                     {% for driver in drivers %}
+                    <div class="card mb-3 border shadow-none">
+                        <div class="card-header bg-light-light p-3 pointer" data-bs-toggle="collapse" data-bs-target="#driver-{{ driver.driverId }}" aria-expanded="false" style="cursor: pointer;">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    {% if driver.profilePic %}
+                                        <img src="{{ driver.profilePic }}" alt="driver" class="avatar-sm rounded-circle me-3" style="object-fit: cover;">
+                                    {% else %}
+                                        <div class="avatar-sm rounded-circle me-3 bg-primary bg-opacity-10 d-flex align-items-center justify-content-center text-primary fw-bold">
+                                            {{ driver.name|slice:":1"|default:"D" }}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div>
+                                        <h5 class="m-0 font-16">{{ driver.name|default:"Unknown Driver" }}</h5>
+                                        <p class="m-0 text-muted font-13">{{ driver.email|default:driver.driverId }}</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-end">
+                                    <span class="badge bg-info me-2">{{ driver.conversations|length }} Chats</span>
+                                    <small class="text-muted d-block mt-1">
+                                        Last Active: 
+                                        {% if driver.mostRecentActive %}
+                                            {{ driver.mostRecentActive|timesince }} ago
+                                        {% else %}
+                                            Never
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="driver-{{ driver.driverId }}" class="collapse {% if forloop.first %}show{% endif %}">
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-centered mb-0 table-nowrap">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="border-top-0">Customer</th>
+                                                <th class="border-top-0 w-50">Last Message</th>
+                                                <th class="border-top-0">Last Active</th>
+                                                <th class="border-top-0">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for chat in driver.conversations %}
+                                            <tr>
+                                                <td>
+                                                    <i class="ri-user-smile-line me-1 text-muted"></i>
+                                                    <span class="fw-bold">{{ chat.customerName }}</span>
+                                                    <small class="text-muted d-block ms-4 font-11">{{ chat.customerId|slice:":8" }}...</small>
+                                                </td>
+                                                <td>
+                                                    {% if chat.lastMessage %}
+                                                        <span class="text-dark">{{ chat.lastMessage|truncatechars:50 }}</span>
+                                                    {% else %}
+                                                        <span class="text-muted fst-italic">No messages yet</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if chat.lastActive %}
+                                                        <small class="text-muted">{{ chat.lastActive|timesince }} ago</small>
+                                                    {% else %}
+                                                        -
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <a href="{% url 'chat_conversation_detail' chat.id %}" class="btn btn-sm btn-primary">
+                                                        View Chat
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="card">
+                        <div class="card-body text-center py-5">
+                            <div class="mb-3">
+                                <i class="ri-chat-voice-line display-4 text-muted"></i>
+                            </div>
+                            <h4 class="text-muted">No Chat Activity Found</h4>
+                            <p class="text-muted">Conversations will appear here once drivers and customers start chatting.</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

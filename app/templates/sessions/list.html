@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <div class="page-title-right">
+                            <div class="btn-group">
+                                <a href="{% url 'sessions_list' %}" class="btn {% if not current_filter %}btn-primary{% else %}btn-light{% endif %}">
+                                    All Sessions
+                                </a>
+                                <a href="{% url 'sessions_list' %}?type=customer" class="btn {% if current_filter == 'customer' %}btn-primary{% else %}btn-light{% endif %}">
+                                    Customers
+                                </a>
+                                <a href="{% url 'sessions_list' %}?type=driver" class="btn {% if current_filter == 'driver' %}btn-primary{% else %}btn-light{% endif %}">
+                                    Drivers
+                                </a>
+                            </div>
+                        </div>
+                        <h4 class="page-title">Active User Sessions</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="text-muted fw-normal mt-0">Total Active Sessions</h5>
+                            <h3 class="my-2">{{ total_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="text-white-50">Customer Sessions</h5>
+                            <h3 class="text-white my-2">{{ customer_count|default:"0" }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="text-white-50">Driver Sessions</h5>
+                            <h3 class="text-white my-2">{{ driver_count|default:"0" }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-centered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>User</th>
+                                            <th>Type</th>
+                                            <th>Device</th>
+                                            <th>Platform</th>
+                                            <th>App Version</th>
+                                            <th>Login Time</th>
+                                            <th>Last Active</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for session in sessions %}
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <strong>{{ session.userName|default:"-" }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">{{ session.userEmail|default:session.userId|default:"-" }}</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{% if session.userType == 'driver' %}success{% else %}primary{% endif %}">
+                                                    {{ session.userType|default:"unknown"|title }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <small>{{ session.deviceInfo|default:"Unknown Device" }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary">
+                                                    {% if session.platform == 'ios' %}
+                                                    <i class="ri-apple-fill me-1"></i>
+                                                    {% else %}
+                                                    <i class="ri-android-fill me-1"></i>
+                                                    {% endif %}
+                                                    {{ session.platform|default:"?"|upper }}
+                                                </span>
+                                                <br>
+                                                <small class="text-muted">{{ session.osVersion|default:"" }}</small>
+                                            </td>
+                                            <td>
+                                                <code>{{ session.appVersion|default:"-" }}</code>
+                                                {% if session.buildNumber %}
+                                                <small class="text-muted">({{ session.buildNumber }})</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <small>{{ session.loginTime|default:"-" }}</small>
+                                            </td>
+                                            <td>
+                                                <small>{{ session.lastActive|default:"-" }}</small>
+                                            </td>
+                                            <td>
+                                                <form method="post" action="{% url 'delete_session' session.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-soft-danger" onclick="return confirm('Force logout this session? The user will need to log in again.')">
+                                                        <i class="ri-logout-box-line me-1"></i> Force Logout
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="8" class="text-center py-4">
+                                                <i class="ri-device-line fs-1 text-muted"></i>
+                                                <p class="text-muted mt-2">No active sessions found</p>
+                                                <p class="text-muted small">Sessions will appear here once users log in to the mobile apps.</p>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

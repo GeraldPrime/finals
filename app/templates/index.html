@@ -1,0 +1,275 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            
+            <!-- Page Title -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <div class="page-title-right">
+                            <ol class="breadcrumb m-0">
+                                <li class="breadcrumb-item"><a href="javascript: void(0);">Logistics</a></li>
+                                <li class="breadcrumb-item"><a href="javascript: void(0);">Dashboard</a></li>
+                                <li class="breadcrumb-item active">Welcome!</li>
+                            </ol>
+                        </div>
+                        <h4 class="page-title">Welcome!</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Statistics Cards -->
+            <div class="row">
+                <div class="col-xxl-3 col-sm-6">
+                    <div class="card widget-flat text-bg-primary">
+                        <div class="card-body">
+                            <div class="float-end">
+                                <i class="ri-steering-2-line widget-icon"></i>
+                            </div>
+                            <h6 class="text-uppercase mt-0" title="Total Drivers">Total Drivers</h6>
+                            <h2 class="my-2">{{ total_drivers|default:"0" }}</h2>
+                            <p class="mb-0">
+                                <span class="badge bg-white bg-opacity-10 me-1">{{ active_drivers|default:"0" }} Online</span>
+                                <span class="badge bg-white bg-opacity-10 me-1">{{ pending_drivers|default:"0" }} Pending</span>
+                                <span class="text-nowrap">Registered drivers</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xxl-3 col-sm-6">
+                    <div class="card widget-flat text-bg-info">
+                        <div class="card-body">
+                            <div class="float-end">
+                                <i class="ri-user-3-line widget-icon"></i>
+                            </div>
+                            <h6 class="text-uppercase mt-0" title="Total Customers">Total Customers</h6>
+                            <h2 class="my-2">{{ total_customers|default:"0" }}</h2>
+                            <p class="mb-0">
+                                <span class="badge bg-white bg-opacity-10 me-1">Active</span>
+                                <span class="text-nowrap">Registered customers</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xxl-3 col-sm-6">
+                    <div class="card widget-flat text-bg-warning">
+                        <div class="card-body">
+                            <div class="float-end">
+                                <i class="ri-shopping-basket-line widget-icon"></i>
+                            </div>
+                            <h6 class="text-uppercase mt-0" title="Total Trips">Total Trips</h6>
+                            <h2 class="my-2">{{ total_trips|default:"0" }}</h2>
+                            <p class="mb-0">
+                                <span class="badge bg-white bg-opacity-10 me-1">{{ completed_trips|default:"0" }} Completed</span>
+                                <span class="badge bg-white bg-opacity-10 me-1">{{ completion_rate|floatformat:1 }}% Rate</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xxl-3 col-sm-6">
+                    <div class="card widget-flat text-bg-success">
+                        <div class="card-body">
+                            <div class="float-end">
+                                <i class="ri-money-cny-circle-line widget-icon"></i>
+                            </div>
+                            <h6 class="text-uppercase mt-0" title="Total Revenue">Total Revenue</h6>
+                            <h2 class="my-2">₦{{ total_revenue|floatformat:2|default:"0.00" }}</h2>
+                            <p class="mb-0">
+                                <span class="badge bg-white bg-opacity-10 me-1">This Month</span>
+                                <span class="text-nowrap">From completed trips</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="header-title mb-3">Quick Actions</h4>
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <a href="{% url 'drivers_management' %}" class="btn btn-primary btn-lg w-100 mb-2">
+                                        <i class="ri-steering-2-line me-2"></i>
+                                        Manage Drivers
+                                    </a>
+                                </div>
+                                <div class="col-md-2">
+                                    <a href="{% url 'customers_management' %}" class="btn btn-info btn-lg w-100 mb-2">
+                                        <i class="ri-user-3-line me-2"></i>
+                                        Manage Customers
+                                    </a>
+                                </div>
+                                <div class="col-md-2">
+                                    <a href="{% url 'vehicle_management' %}" class="btn btn-warning btn-lg w-100 mb-2">
+                                        <i class="ri-truck-line me-2"></i>
+                                        Manage Vehicles
+                                    </a>
+                                </div>
+                                <div class="col-md-2">
+                                    <a href="{% url 'orders_management' %}" class="btn btn-success btn-lg w-100 mb-2">
+                                        <i class="ri-shopping-bag-3-line me-2"></i>
+                                        Manage Orders
+                                    </a>
+                                </div>
+                                <div class="col-md-2">
+                                    <a href="{% url 'payment_modes' %}" class="btn btn-secondary btn-lg w-100 mb-2">
+                                        <i class="ri-bank-card-line me-2"></i>
+                                        Payment Modes
+                                    </a>
+                                </div>
+                                <div class="col-md-2">
+                                    <a href="{% url 'vehicle_types' %}" class="btn btn-dark btn-lg w-100 mb-2">
+                                        <i class="ri-car-line me-2"></i>
+                                        Vehicle Types
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Recent Orders</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_orders %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Order ID</th>
+                                                <th>Status</th>
+                                                <th>Amount</th>
+                                                <th>Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for order in recent_orders|slice:":5" %}
+                                            <tr>
+                                                <td>
+                                                    <a href="{% url 'order_detail' order.id %}" class="text-primary">
+                                                        {{ order.id|truncatechars:8 }}
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    <span class="badge 
+                                                        {% if order.status == 'completed' %}bg-success
+                                                        {% elif order.status == 'pending' %}bg-warning
+                                                        {% elif order.status == 'cancelled' %}bg-danger
+                                                        {% else %}bg-info{% endif %}">
+                                                        {{ order.status|title }}
+                                                    </span>
+                                                </td>
+                                                <td>₦{{ order.deliveryAmount|floatformat:2|default:"0.00" }}</td>
+                                                <td>{{ order.dateCreated|date:"M d, H:i" }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="text-center mt-2">
+                                    <a href="{% url 'orders_management' %}" class="btn btn-sm btn-outline-primary">View All Orders</a>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-3">
+                                    <i class="ri-shopping-bag-3-line fs-48 text-muted mb-2"></i>
+                                    <p class="text-muted">No recent orders</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Recent Drivers</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_drivers %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Driver</th>
+                                                <th>Status</th>
+                                                <th>Phone</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for driver in recent_drivers %}
+                                            <tr>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="avatar-xs me-2">
+                                                            <span class="avatar-title rounded-circle bg-primary text-white">
+                                                                {{ driver.firstName|first }}
+                                                            </span>
+                                                        </div>
+                                                        {{ driver.firstName }} {{ driver.lastName }}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge {% if driver.isApproved %}bg-success{% else %}bg-warning{% endif %}">
+                                                        {% if driver.isApproved %}Approved{% else %}Pending{% endif %}
+                                                    </span>
+                                                </td>
+                                                <td>{{ driver.phoneNumber|default:"N/A" }}</td>
+                                                <td>
+                                                    <a href="{% url 'driver_detail' driver.id %}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="ri-eye-line"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="text-center mt-2">
+                                    <a href="{% url 'drivers_management' %}" class="btn btn-sm btn-outline-primary">View All Drivers</a>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-3">
+                                    <i class="ri-steering-2-line fs-48 text-muted mb-2"></i>
+                                    <p class="text-muted">No drivers found</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rest of your existing dashboard content -->
+            <!-- You can keep your charts and other widgets here -->
+
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <script>document.write(new Date().getFullYear())</script> © Logistics Admin
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock content %}

@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <!-- Page Title -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <h4 class="page-title">Revenue Dashboard</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Summary Cards -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Today's Revenue</h6>
+                                    <h3 class="mb-0">₦{{ analytics.today.amount|floatformat:0|default:"0" }}</h3>
+                                    <small class="text-muted">{{ analytics.today.count|default:"0" }} deliveries</small>
+                                </div>
+                                <div class="avatar-sm bg-primary-subtle rounded">
+                                    <i class="ri-calendar-check-line text-primary font-22 avatar-title"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">This Week</h6>
+                                    <h3 class="mb-0">₦{{ analytics.week.amount|floatformat:0|default:"0" }}</h3>
+                                    <small class="text-muted">{{ analytics.week.count|default:"0" }} deliveries</small>
+                                </div>
+                                <div class="avatar-sm bg-info-subtle rounded">
+                                    <i class="ri-calendar-2-line text-info font-22 avatar-title"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">This Month</h6>
+                                    <h3 class="mb-0">₦{{ analytics.month.amount|floatformat:0|default:"0" }}</h3>
+                                    <small class="text-muted">{{ analytics.month.count|default:"0" }} deliveries</small>
+                                </div>
+                                <div class="avatar-sm bg-success-subtle rounded">
+                                    <i class="ri-calendar-line text-success font-22 avatar-title"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">All Time</h6>
+                                    <h3 class="mb-0">₦{{ analytics.all_time.amount|floatformat:0|default:"0" }}</h3>
+                                    <small class="text-muted">{{ analytics.all_time.count|default:"0" }} deliveries</small>
+                                </div>
+                                <div class="avatar-sm bg-warning-subtle rounded">
+                                    <i class="ri-line-chart-line text-warning font-22 avatar-title"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Revenue by Payment Method -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Revenue by Payment Method</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-centered mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Method</th>
+                                            <th>Revenue</th>
+                                            <th>Transactions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-info-subtle text-info">
+                                                    <i class="ri-bank-card-line me-1"></i> Card
+                                                </span>
+                                            </td>
+                                            <td><strong>₦{{ analytics.by_payment_method.card|floatformat:0|default:"0" }}</strong></td>
+                                            <td>{{ analytics.by_payment_method_count.card|default:"0" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-success-subtle text-success">
+                                                    <i class="ri-money-dollar-box-line me-1"></i> Cash
+                                                </span>
+                                            </td>
+                                            <td><strong>₦{{ analytics.by_payment_method.cash|floatformat:0|default:"0" }}</strong></td>
+                                            <td>{{ analytics.by_payment_method_count.cash|default:"0" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-warning-subtle text-warning">
+                                                    <i class="ri-user-received-line me-1"></i> Recipient
+                                                </span>
+                                            </td>
+                                            <td><strong>₦{{ analytics.by_payment_method.recipient|floatformat:0|default:"0" }}</strong></td>
+                                            <td>{{ analytics.by_payment_method_count.recipient|default:"0" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-secondary-subtle text-secondary">
+                                                    <i class="ri-question-line me-1"></i> Other
+                                                </span>
+                                            </td>
+                                            <td><strong>₦{{ analytics.by_payment_method.other|floatformat:0|default:"0" }}</strong></td>
+                                            <td>{{ analytics.by_payment_method_count.other|default:"0" }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Revenue by Vehicle Type -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Revenue by Vehicle Type</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-centered mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Vehicle Type</th>
+                                            <th>Revenue</th>
+                                            <th>Deliveries</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for vehicle_type, data in analytics.by_vehicle_type.items %}
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-primary-subtle text-primary">
+                                                    <i class="ri-car-line me-1"></i> {{ vehicle_type|title }}
+                                                </span>
+                                            </td>
+                                            <td><strong>₦{{ data.amount|floatformat:0 }}</strong></td>
+                                            <td>{{ data.count }}</td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted">No vehicle data</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Performing Drivers -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Top Performing Drivers</h5>
+                            <a href="{% url 'driver_earnings_list' %}" class="btn btn-sm btn-outline-primary">
+                                View All <i class="ri-arrow-right-line ms-1"></i>
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-centered table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Driver</th>
+                                            <th>Total Earnings</th>
+                                            <th>Deliveries</th>
+                                            <th>Avg per Delivery</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for driver in top_drivers %}
+                                        <tr>
+                                            <td>
+                                                {% if forloop.counter == 1 %}
+                                                <span class="badge bg-warning text-dark">🥇</span>
+                                                {% elif forloop.counter == 2 %}
+                                                <span class="badge bg-secondary">🥈</span>
+                                                {% elif forloop.counter == 3 %}
+                                                <span class="badge bg-danger-subtle text-danger">🥉</span>
+                                                {% else %}
+                                                {{ forloop.counter }}
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <strong>{{ driver.driver_name }}</strong>
+                                                {% if driver.email %}
+                                                <br><small class="text-muted">{{ driver.email }}</small>
+                                                {% endif %}
+                                            </td>
+                                            <td><strong class="text-success">₦{{ driver.total_earnings|floatformat:0 }}</strong></td>
+                                            <td>{{ driver.total_deliveries }}</td>
+                                            <td>₦{{ driver.average_per_delivery|floatformat:0 }}</td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4">
+                                                <p class="text-muted mb-0">No driver data available</p>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row">
+                <div class="col-md-4">
+                    <a href="{% url 'transactions_list' %}" class="card text-decoration-none">
+                        <div class="card-body text-center py-4">
+                            <i class="ri-exchange-funds-line text-primary fs-36 mb-2"></i>
+                            <h5 class="mb-1">View All Transactions</h5>
+                            <p class="text-muted mb-0">Browse complete transaction history</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'driver_earnings_list' %}" class="card text-decoration-none">
+                        <div class="card-body text-center py-4">
+                            <i class="ri-wallet-3-line text-success fs-36 mb-2"></i>
+                            <h5 class="mb-1">Driver Earnings</h5>
+                            <p class="text-muted mb-0">View all driver earnings</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'payment_verification_list' %}" class="card text-decoration-none">
+                        <div class="card-body text-center py-4">
+                            <i class="ri-shield-check-line text-warning fs-36 mb-2"></i>
+                            <h5 class="mb-1">Payment Verification</h5>
+                            <p class="text-muted mb-0">Review unverified payments</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

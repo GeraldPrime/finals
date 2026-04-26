@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <!-- Page Title -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <h4 class="page-title">Card Payments Management</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm bg-primary-subtle rounded">
+                                    <i class="ri-bank-card-line text-primary font-22 avatar-title"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h5 class="mb-0">{{ total_count }}</h5>
+                                    <p class="text-muted mb-0">Total Card Payments</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm bg-success-subtle rounded">
+                                    <i class="ri-money-dollar-circle-line text-success font-22 avatar-title"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h5 class="mb-0">₦{{ total_amount|floatformat:0 }}</h5>
+                                    <p class="text-muted mb-0">Total Amount</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success-subtle">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm bg-success rounded">
+                                    <i class="ri-checkbox-circle-line text-white font-22 avatar-title"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h5 class="mb-0">{{ verified_count }}</h5>
+                                    <p class="text-muted mb-0">Verified</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning-subtle">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm bg-warning rounded">
+                                    <i class="ri-time-line text-white font-22 avatar-title"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h5 class="mb-0">{{ unverified_count }}</h5>
+                                    <p class="text-muted mb-0">Pending</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <form method="get" class="row g-3 align-items-end">
+                                <div class="col-md-4">
+                                    <label class="form-label">Verification Status</label>
+                                    <select name="status" class="form-select">
+                                        <option value="">All Card Payments</option>
+                                        <option value="verified" {% if status_filter == 'verified' %}selected{% endif %}>Verified Only</option>
+                                        <option value="unverified" {% if status_filter == 'unverified' %}selected{% endif %}>Pending Verification</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i class="ri-filter-line me-1"></i> Filter
+                                    </button>
+                                    <a href="{% url 'payment_verification_list' %}" class="btn btn-outline-secondary">Reset</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Alert -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="alert alert-info d-flex align-items-center">
+                        <i class="ri-information-line fs-24 me-2"></i>
+                        <div>
+                            <strong>Payment Verification</strong><br>
+                            <small>Card payments are automatically verified via Paystack webhooks. If verification fails, you can manually verify after confirming in your Paystack dashboard.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payments Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Card Payments</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-centered table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Order ID</th>
+                                            <th>Customer</th>
+                                            <th>Amount</th>
+                                            <th>Reference</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                            <th>Type</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for payment in payments %}
+                                        <tr>
+                                            <td>
+                                                <span class="font-monospace text-primary">#{{ payment.id|slice:":8" }}</span>
+                                            </td>
+                                            <td>
+                                                <strong>{{ payment.userName|default:"N/A" }}</strong>
+                                                {% if payment.userPhone %}
+                                                <br><small class="text-muted">{{ payment.userPhone }}</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <strong class="{% if payment.paymentVerified %}text-success{% else %}text-warning{% endif %}">
+                                                    ₦{{ payment.deliveryAmount|floatformat:0 }}
+                                                </strong>
+                                            </td>
+                                            <td>
+                                                {% if payment.paymentReference %}
+                                                <code>{{ payment.paymentReference|slice:":20" }}</code>
+                                                {% else %}
+                                                <span class="text-muted">No reference</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if payment.paymentVerified %}
+                                                <span class="badge bg-success">
+                                                    <i class="ri-checkbox-circle-line me-1"></i> Verified
+                                                </span>
+                                                {% if payment.manuallyVerified %}
+                                                <br><small class="text-muted">Manual</small>
+                                                {% endif %}
+                                                {% else %}
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="ri-time-line me-1"></i> Pending
+                                                </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <small>{{ payment.dateCreated|date:"M d, Y" }}</small>
+                                                <br><small class="text-muted">{{ payment.dateCreated|time:"H:i" }}</small>
+                                            </td>
+                                            <td>
+                                                {% if payment.collection == 'ScheduleRequest' %}
+                                                <span class="badge bg-purple-subtle text-purple">Scheduled</span>
+                                                {% else %}
+                                                <span class="badge bg-light text-dark">Regular</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if not payment.paymentVerified %}
+                                                <div class="btn-group" role="group">
+                                                    <!-- Verify Button -->
+                                                    <form method="post" action="{% url 'verify_payment' payment.id %}" 
+                                                          style="display: inline;" 
+                                                          onsubmit="return confirm('Verify this payment? Make sure you have confirmed it in Paystack dashboard.');">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="collection" value="{{ payment.collection }}">
+                                                        <button type="submit" class="btn btn-sm btn-success">
+                                                            <i class="ri-checkbox-circle-line"></i> Verify
+                                                        </button>
+                                                    </form>
+                                                    
+                                                    <!-- Flag Button -->
+                                                    <button type="button" class="btn btn-sm btn-outline-danger ms-1"
+                                                            data-bs-toggle="modal" 
+                                                            data-bs-target="#flagModal"
+                                                            data-payment-id="{{ payment.id }}"
+                                                            data-collection="{{ payment.collection }}">
+                                                        <i class="ri-flag-line"></i> Flag
+                                                    </button>
+                                                </div>
+                                                {% else %}
+                                                <span class="text-success">
+                                                    <i class="ri-check-double-line"></i> Done
+                                                </span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="8" class="text-center py-4">
+                                                <i class="ri-bank-card-line fs-48 text-muted mb-3 d-block"></i>
+                                                <h5>No Card Payments Found</h5>
+                                                <p class="text-muted">No card payments match your filter criteria</p>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Flag Modal -->
+<div class="modal fade" id="flagModal" tabindex="-1" aria-labelledby="flagModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" id="flagForm">
+                {% csrf_token %}
+                <input type="hidden" name="collection" id="flagCollection">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="flagModalLabel">Flag Payment for Review</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Reason for Flagging</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="3" required
+                                  placeholder="E.g., Customer disputes payment, suspicious activity..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Flag Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const flagModal = document.getElementById('flagModal');
+    flagModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const paymentId = button.getAttribute('data-payment-id');
+        const collection = button.getAttribute('data-collection');
+        
+        document.getElementById('flagCollection').value = collection;
+        document.getElementById('flagForm').action = '/payment-verification/' + paymentId + '/flag/';
+    });
+});
+</script>
+{% endblock %}

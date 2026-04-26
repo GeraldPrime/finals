@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <!-- Page Title -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <h4 class="page-title">Driver Earnings</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm bg-primary-subtle rounded">
+                                    <i class="ri-group-line text-primary font-22 avatar-title"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h5 class="mb-0">{{ driver_count }}</h5>
+                                    <p class="text-muted mb-0">Active Drivers</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm bg-success-subtle rounded">
+                                    <i class="ri-money-dollar-circle-line text-success font-22 avatar-title"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h5 class="mb-0">₦{{ total_earnings|floatformat:0 }}</h5>
+                                    <p class="text-muted mb-0">Total Earnings</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm bg-info-subtle rounded">
+                                    <i class="ri-truck-line text-info font-22 avatar-title"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h5 class="mb-0">{{ total_deliveries }}</h5>
+                                    <p class="text-muted mb-0">Total Deliveries</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Earnings Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">All Driver Earnings</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-centered table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Driver</th>
+                                            <th>Contact</th>
+                                            <th>Total Earnings</th>
+                                            <th>Deliveries</th>
+                                            <th>Cash Earnings</th>
+                                            <th>Card Earnings</th>
+                                            <th>Avg/Delivery</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for driver in earnings %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-xs me-2">
+                                                        <span class="avatar-title rounded-circle bg-primary text-white">
+                                                            {{ driver.driver_name|first|upper }}
+                                                        </span>
+                                                    </div>
+                                                    <strong>{{ driver.driver_name }}</strong>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                {% if driver.email %}
+                                                <small>{{ driver.email }}</small>
+                                                {% endif %}
+                                                {% if driver.phone %}
+                                                <br><small class="text-muted">{{ driver.phone }}</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <strong class="text-success">₦{{ driver.total_earnings|floatformat:0 }}</strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-primary">{{ driver.total_deliveries }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="text-success">₦{{ driver.cash_earnings|floatformat:0 }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="text-info">₦{{ driver.card_earnings|floatformat:0 }}</span>
+                                            </td>
+                                            <td>₦{{ driver.average_per_delivery|floatformat:0 }}</td>
+                                            <td>
+                                                <a href="{% url 'driver_detail' driver.driver_id %}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="ri-eye-line"></i> View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="9" class="text-center py-4">
+                                                <i class="ri-wallet-3-line fs-48 text-muted mb-3 d-block"></i>
+                                                <h5>No Earnings Data</h5>
+                                                <p class="text-muted">No completed deliveries found</p>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Earnings Distribution -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Cash vs Card Earnings</h5>
+                        </div>
+                        <div class="card-body">
+                            {% with total_cash=0 total_card=0 %}
+                            {% for driver in earnings %}
+                            {% endfor %}
+                            <div class="d-flex justify-content-around text-center">
+                                <div>
+                                    <i class="ri-money-dollar-box-line text-success fs-48"></i>
+                                    <h4 class="mt-2 mb-0">Cash</h4>
+                                    <p class="text-muted">Driver collects directly</p>
+                                </div>
+                                <div>
+                                    <i class="ri-bank-card-line text-info fs-48"></i>
+                                    <h4 class="mt-2 mb-0">Card</h4>
+                                    <p class="text-muted">Paid via Paystack</p>
+                                </div>
+                            </div>
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <a href="{% url 'transactions_list' %}" class="btn btn-outline-primary w-100 py-3">
+                                        <i class="ri-exchange-funds-line d-block fs-24 mb-1"></i>
+                                        All Transactions
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <a href="{% url 'revenue_dashboard' %}" class="btn btn-outline-success w-100 py-3">
+                                        <i class="ri-line-chart-line d-block fs-24 mb-1"></i>
+                                        Revenue Dashboard
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <a href="{% url 'drivers_management' %}" class="btn btn-outline-info w-100 py-3">
+                                        <i class="ri-user-star-line d-block fs-24 mb-1"></i>
+                                        All Drivers
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <a href="{% url 'payment_verification_list' %}" class="btn btn-outline-warning w-100 py-3">
+                                        <i class="ri-shield-check-line d-block fs-24 mb-1"></i>
+                                        Verify Payments
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <div class="page-title-right">
+                            <a href="{% url 'approvals_dashboard' %}" class="btn btn-soft-primary">
+                                <i class="ri-arrow-left-line me-1"></i> Back to Dashboard
+                            </a>
+                        </div>
+                        <h4 class="page-title">Pending Vehicle Approvals</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-centered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Vehicle</th>
+                                            <th>Plate Number</th>
+                                            <th>Type</th>
+                                            <th>Color</th>
+                                            <th>Year</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for vehicle in pending_vehicles %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ vehicle.vehicleMake }} {{ vehicle.vehicleModel }}</strong>
+                                            </td>
+                                            <td><code>{{ vehicle.plateNumber|default:"N/A" }}</code></td>
+                                            <td>{{ vehicle.vehicleType|default:"N/A" }}</td>
+                                            <td>{{ vehicle.vehicleColor|default:"N/A" }}</td>
+                                            <td>{{ vehicle.vehicleYear|default:"N/A" }}</td>
+                                            <td>
+                                                <form method="post" action="{% url 'approve_vehicle' vehicle.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="approve">
+                                                    <button type="submit" class="btn btn-sm btn-success">
+                                                        <i class="ri-check-line me-1"></i> Approve
+                                                    </button>
+                                                </form>
+                                                <form method="post" action="{% url 'approve_vehicle' vehicle.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="reject">
+                                                    <button type="submit" class="btn btn-sm btn-danger">
+                                                        <i class="ri-close-line me-1"></i> Reject
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="6" class="text-center py-4">
+                                                <i class="ri-car-fill fs-1 text-success"></i>
+                                                <p class="text-muted mt-2">All vehicles approved!</p>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,790 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .push-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        padding: 2.5rem;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+    }
+
+    .push-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        background: white;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.875rem 1rem;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        outline: none;
+    }
+
+    .btn-send {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1rem 2.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        border: none;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-send:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .btn-send:disabled {
+        background: #a0aec0;
+        cursor: not-allowed;
+        opacity: 0.7;
+        box-shadow: none;
+    }
+
+    .stats-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .stats-card .icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .stats-card .info h4 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .stats-card .info p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 0.875rem;
+    }
+
+    .target-selector {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 2px solid #e2e8f0;
+    }
+
+    .target-option {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+    }
+
+    .target-option:hover {
+        background: #edf2f7;
+    }
+
+    .target-option.selected {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border-color: #667eea;
+    }
+
+    .target-option input[type="radio"] {
+        display: none;
+    }
+
+    .target-option .radio-circle {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #cbd5e0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .target-option.selected .radio-circle {
+        border-color: #667eea;
+        background: #667eea;
+    }
+
+    .target-option.selected .radio-circle::after {
+        content: '';
+        width: 8px;
+        height: 8px;
+        background: white;
+        border-radius: 50%;
+    }
+
+    .customer-select-wrapper {
+        display: none;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px dashed #e2e8f0;
+    }
+
+    .customer-select-wrapper.show {
+        display: block;
+    }
+
+    .search-box {
+        position: relative;
+        margin-bottom: 1rem;
+    }
+
+    .search-box input {
+        padding-left: 40px;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #a0aec0;
+    }
+
+    .customer-list {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        background: white;
+    }
+
+    .customer-item {
+        display: flex;
+        align-items: center;
+        padding: 0.875rem 1rem;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .customer-item:last-child {
+        border-bottom: none;
+    }
+
+    .customer-item:hover {
+        background: #f8fafc;
+    }
+
+    .customer-item.selected {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
+    }
+
+    .customer-item.no-token {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .customer-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin-right: 12px;
+        accent-color: #667eea;
+        cursor: pointer;
+    }
+
+    .customer-item .customer-info {
+        flex: 1;
+    }
+
+    .customer-item .customer-name {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 0.95rem;
+    }
+
+    .customer-item .customer-email {
+        font-size: 0.8rem;
+        color: #718096;
+    }
+
+    .customer-item .token-badge {
+        padding: 0.25rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .customer-item .token-badge.has-token {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .customer-item .token-badge.no-token {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .selected-count {
+        background: #667eea;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .select-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .select-actions button {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .select-actions button:hover {
+        background: #f8fafc;
+        border-color: #667eea;
+        color: #667eea;
+    }
+
+    .form-section {
+        padding: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .alert {
+        border-radius: 12px;
+        padding: 1.25rem;
+        border: none;
+        font-weight: 500;
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        color: #155724;
+        border-left: 4px solid #28a745;
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        color: #721c24;
+        border-left: 4px solid #dc3545;
+    }
+
+    .preview-card {
+        background: #1a1a2e;
+        border-radius: 16px;
+        padding: 1.5rem;
+        color: white;
+        margin-top: 1.5rem;
+    }
+
+    .preview-phone {
+        background: #16213e;
+        border-radius: 20px;
+        padding: 1rem;
+        max-width: 300px;
+        margin: 0 auto;
+    }
+
+    .preview-notification {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem;
+        color: #2d3748;
+    }
+
+    .preview-notification .app-icon {
+        width: 40px;
+        height: 40px;
+        background: white;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.75rem;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .preview-notification .app-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .preview-notification .title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .preview-notification .body {
+        font-size: 0.85rem;
+        color: #718096;
+        line-height: 1.4;
+    }
+
+    .character-count {
+        font-size: 0.8rem;
+        color: #a0aec0;
+        text-align: right;
+        margin-top: 0.25rem;
+    }
+
+    .history-section {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .history-item {
+        background: white;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .history-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .history-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.25rem;
+    }
+
+    .history-meta {
+        font-size: 0.8rem;
+        color: #718096;
+    }
+
+    .history-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .history-badge.success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .history-badge.failed {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    @media (max-width: 768px) {
+        .push-header {
+            padding: 1.5rem;
+        }
+        .stats-card {
+            width: 100%;
+            margin-top: 1rem;
+        }
+    }
+</style>
+
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <!-- Header -->
+                    <div class="push-header">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <div>
+                                <h2 class="mb-2" style="font-weight: 700;">
+                                    <i class="ri-notification-3-line me-2"></i>
+                                    Customer Push Notifications
+                                </h2>
+                                <p class="mb-0 opacity-90">Send instant push notifications to customer devices</p>
+                            </div>
+                            <div class="d-flex gap-3 flex-wrap">
+                                <div class="stats-card">
+                                    <div class="icon">
+                                        <i class="ri-group-line"></i>
+                                    </div>
+                                    <div class="info">
+                                        <h4>{{ total_customers }}</h4>
+                                        <p>Total Customers</p>
+                                    </div>
+                                </div>
+                                <div class="stats-card">
+                                    <div class="icon">
+                                        <i class="ri-smartphone-line"></i>
+                                    </div>
+                                    <div class="info">
+                                        <h4>{{ customers_with_tokens }}</h4>
+                                        <p>With App Installed</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if success %}
+                    <div class="alert alert-success mb-4">
+                        <i class="ri-checkbox-circle-line me-2"></i>{{ success }}
+                    </div>
+                    {% endif %}
+                    
+                    {% if error %}
+                    <div class="alert alert-danger mb-4">
+                        <i class="ri-error-warning-line me-2"></i>{{ error }}
+                    </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <!-- Form Section -->
+                        <div class="col-lg-7">
+                            <div class="push-card">
+                                <div class="form-section">
+                                    <form method="post" id="push-form">
+                                        {% csrf_token %}
+                                        
+                                        <!-- Target Selection -->
+                                        <div class="target-selector">
+                                            <div class="section-title">
+                                                <i class="ri-focus-3-line"></i>
+                                                Select Target Audience
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <label class="target-option selected" id="target-all-label">
+                                                        <input type="radio" name="target" value="all" checked>
+                                                        <div class="radio-circle"></div>
+                                                        <div>
+                                                            <strong>All Customers</strong>
+                                                            <div class="text-muted small">Send to {{ customers_with_tokens }} devices</div>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="target-option" id="target-selected-label">
+                                                        <input type="radio" name="target" value="selected">
+                                                        <div class="radio-circle"></div>
+                                                        <div>
+                                                            <strong>Select Customers</strong>
+                                                            <div class="text-muted small">Choose specific customers</div>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="customer-select-wrapper" id="customer-select-wrapper">
+                                                <div class="selected-count" id="selected-count">
+                                                    <i class="ri-user-line"></i>
+                                                    <span id="selected-count-text">0 customers selected</span>
+                                                </div>
+                                                
+                                                <div class="search-box">
+                                                    <i class="ri-search-line"></i>
+                                                    <input type="text" class="form-control" id="customer-search" placeholder="Search by name, email or phone...">
+                                                </div>
+                                                
+                                                <div class="select-actions">
+                                                    <button type="button" onclick="selectAllVisible()">Select All Visible</button>
+                                                    <button type="button" onclick="deselectAll()">Deselect All</button>
+                                                    <button type="button" onclick="selectWithToken()">Select With App</button>
+                                                </div>
+                                                
+                                                <div class="customer-list" id="customer-list">
+                                                    {% for customer in customer_list %}
+                                                    <div class="customer-item {% if not customer.has_token %}no-token{% endif %}" 
+                                                         data-name="{{ customer.name|lower }}" 
+                                                         data-email="{{ customer.email|lower }}"
+                                                         data-phone="{{ customer.phone|lower }}"
+                                                         data-has-token="{{ customer.has_token|yesno:'true,false' }}">
+                                                        <input type="checkbox" 
+                                                               name="selected_customers" 
+                                                               value="{{ customer.id }}"
+                                                               {% if not customer.has_token %}disabled{% endif %}
+                                                               onchange="updateSelectedCount()">
+                                                        <div class="customer-info">
+                                                            <div class="customer-name">{{ customer.name }}</div>
+                                                            <div class="customer-email">{{ customer.email }} {% if customer.phone %}• {{ customer.phone }}{% endif %}</div>
+                                                        </div>
+                                                        <span class="token-badge {% if customer.has_token %}has-token{% else %}no-token{% endif %}">
+                                                            {% if customer.has_token %}App Installed{% else %}No App{% endif %}
+                                                        </span>
+                                                    </div>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Notification Content -->
+                                        <div class="mb-4">
+                                            <label for="title" class="form-label">
+                                                <i class="ri-text me-1"></i> Notification Title
+                                            </label>
+                                            <input 
+                                                type="text" 
+                                                class="form-control" 
+                                                id="title" 
+                                                name="title" 
+                                                placeholder="Enter notification title..."
+                                                required
+                                                maxlength="100">
+                                            <div class="character-count">
+                                                <span id="title-count">0</span>/100 characters
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <label for="message" class="form-label">
+                                                <i class="ri-message-3-line me-1"></i> Notification Message
+                                            </label>
+                                            <textarea 
+                                                class="form-control" 
+                                                id="message" 
+                                                name="message" 
+                                                rows="4" 
+                                                placeholder="Write your notification message..."
+                                                required
+                                                maxlength="500"></textarea>
+                                            <div class="character-count">
+                                                <span id="message-count">0</span>/500 characters
+                                            </div>
+                                        </div>
+
+                                        <button type="submit" class="btn btn-send" id="send-btn">
+                                            <i class="ri-send-plane-fill me-2"></i>
+                                            Send Push Notification
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preview Section -->
+                        <div class="col-lg-5">
+                            <div class="preview-card">
+                                <h5 class="mb-3">
+                                    <i class="ri-smartphone-line me-2"></i>
+                                    Live Preview
+                                </h5>
+                                <div class="preview-phone">
+                                    <div class="preview-notification">
+                                        <div class="d-flex align-items-start">
+                                            <div class="app-icon">
+                                                <img src="/static/images/bdlogoicon.png" alt="SwiftRun">
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="title" id="preview-title">Notification Title</div>
+                                                <div class="body" id="preview-body">Your notification message will appear here...</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-center mt-3 opacity-75" style="font-size: 0.75rem;">
+                                        <img src="/static/images/bdlogoicon.png" alt="SwiftRun" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 4px;">
+                                        SwiftRun • now
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if history %}
+                            <div class="history-section">
+                                <h6 class="mb-3">
+                                    <i class="ri-history-line me-2"></i>
+                                    Recent Notifications
+                                </h6>
+                                {% for item in history %}
+                                <div class="history-item">
+                                    <div>
+                                        <div class="history-title">{{ item.title|truncatechars:30 }}</div>
+                                        <div class="history-meta">{{ item.target }}</div>
+                                    </div>
+                                    <span class="history-badge {% if item.result.success %}success{% else %}failed{% endif %}">
+                                        {% if item.result.sent %}{{ item.result.sent }} sent{% else %}Failed{% endif %}
+                                    </span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Character counters and preview
+document.getElementById('title').addEventListener('input', function() {
+    document.getElementById('title-count').textContent = this.value.length;
+    document.getElementById('preview-title').textContent = this.value || 'Notification Title';
+});
+
+document.getElementById('message').addEventListener('input', function() {
+    document.getElementById('message-count').textContent = this.value.length;
+    document.getElementById('preview-body').textContent = this.value || 'Your notification message will appear here...';
+});
+
+// Target selection
+const targetAllLabel = document.getElementById('target-all-label');
+const targetSelectedLabel = document.getElementById('target-selected-label');
+const customerSelectWrapper = document.getElementById('customer-select-wrapper');
+
+document.querySelectorAll('input[name="target"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        targetAllLabel.classList.remove('selected');
+        targetSelectedLabel.classList.remove('selected');
+        
+        if (this.value === 'all') {
+            targetAllLabel.classList.add('selected');
+            customerSelectWrapper.classList.remove('show');
+        } else {
+            targetSelectedLabel.classList.add('selected');
+            customerSelectWrapper.classList.add('show');
+        }
+    });
+});
+
+// Search functionality
+document.getElementById('customer-search').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    document.querySelectorAll('.customer-item').forEach(item => {
+        const name = item.dataset.name;
+        const email = item.dataset.email;
+        const phone = item.dataset.phone || '';
+        
+        if (name.includes(searchTerm) || email.includes(searchTerm) || phone.includes(searchTerm)) {
+            item.style.display = 'flex';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+});
+
+// Selection functions
+function updateSelectedCount() {
+    const selected = document.querySelectorAll('input[name="selected_customers"]:checked').length;
+    document.getElementById('selected-count-text').textContent = selected + ' customer' + (selected !== 1 ? 's' : '') + ' selected';
+}
+
+function selectAllVisible() {
+    document.querySelectorAll('.customer-item').forEach(item => {
+        if (item.style.display !== 'none') {
+            const checkbox = item.querySelector('input[type="checkbox"]');
+            if (checkbox && !checkbox.disabled) {
+                checkbox.checked = true;
+            }
+        }
+    });
+    updateSelectedCount();
+}
+
+function deselectAll() {
+    document.querySelectorAll('input[name="selected_customers"]').forEach(checkbox => {
+        checkbox.checked = false;
+    });
+    updateSelectedCount();
+}
+
+function selectWithToken() {
+    document.querySelectorAll('.customer-item').forEach(item => {
+        const hasToken = item.dataset.hasToken === 'true';
+        const checkbox = item.querySelector('input[type="checkbox"]');
+        if (checkbox && hasToken) {
+            checkbox.checked = true;
+        }
+    });
+    updateSelectedCount();
+}
+
+// Click on row to toggle checkbox
+document.querySelectorAll('.customer-item').forEach(item => {
+    item.addEventListener('click', function(e) {
+        if (e.target.type !== 'checkbox') {
+            const checkbox = this.querySelector('input[type="checkbox"]');
+            if (checkbox && !checkbox.disabled) {
+                checkbox.checked = !checkbox.checked;
+                updateSelectedCount();
+            }
+        }
+    });
+});
+
+// Form submission
+document.getElementById('push-form').addEventListener('submit', function(e) {
+    const target = document.querySelector('input[name="target"]:checked').value;
+    
+    if (target === 'selected') {
+        const selected = document.querySelectorAll('input[name="selected_customers"]:checked').length;
+        if (selected === 0) {
+            e.preventDefault();
+            alert('Please select at least one customer');
+            return;
+        }
+    }
+    
+    const sendBtn = document.getElementById('send-btn');
+    sendBtn.disabled = true;
+    sendBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending...';
+});
+</script>
+{% endblock %}

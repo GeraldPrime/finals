@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <h4 class="page-title">Approvals Dashboard</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="avatar-sm rounded-circle bg-soft-warning">
+                                        <i class="ri-user-line fs-3 text-warning avatar-title"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h3 class="my-0">{{ driver_count }}</h3>
+                                    <p class="text-muted mb-0">Pending Driver Approvals</p>
+                                </div>
+                                <a href="{% url 'pending_driver_approvals' %}" class="btn btn-soft-primary">
+                                    View All <i class="ri-arrow-right-line ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="avatar-sm rounded-circle bg-soft-info">
+                                        <i class="ri-car-line fs-3 text-info avatar-title"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h3 class="my-0">{{ vehicle_count }}</h3>
+                                    <p class="text-muted mb-0">Pending Vehicle Approvals</p>
+                                </div>
+                                <a href="{% url 'pending_vehicle_approvals' %}" class="btn btn-soft-primary">
+                                    View All <i class="ri-arrow-right-line ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Pending Drivers -->
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Pending Drivers</h5>
+                            <a href="{% url 'pending_driver_approvals' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body">
+                            {% for driver in pending_drivers|slice:":5" %}
+                            <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ driver.firstName }} {{ driver.lastName }}</h6>
+                                    <p class="text-muted mb-0 small">{{ driver.email }}</p>
+                                </div>
+                                <form method="post" action="{% url 'approve_driver' driver.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn btn-sm btn-success me-1">
+                                        <i class="ri-check-line"></i>
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'approve_driver' driver.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="reject">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="ri-close-line"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted text-center py-3">No pending driver approvals</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Pending Vehicles -->
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Pending Vehicles</h5>
+                            <a href="{% url 'pending_vehicle_approvals' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body">
+                            {% for vehicle in pending_vehicles|slice:":5" %}
+                            <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ vehicle.vehicleMake }} {{ vehicle.vehicleModel }}</h6>
+                                    <p class="text-muted mb-0 small">Plate: {{ vehicle.plateNumber|default:"N/A" }}</p>
+                                </div>
+                                <form method="post" action="{% url 'approve_vehicle' vehicle.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn btn-sm btn-success me-1">
+                                        <i class="ri-check-line"></i>
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'approve_vehicle' vehicle.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="reject">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="ri-close-line"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted text-center py-3">No pending vehicle approvals</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

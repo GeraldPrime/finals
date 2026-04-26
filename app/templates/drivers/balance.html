@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <div class="page-title-right">
+                            <a href="{% url 'driver_detail' driver.id %}" class="btn btn-soft-primary">
+                                <i class="ri-arrow-left-line me-1"></i> Back to Driver
+                            </a>
+                        </div>
+                        <h4 class="page-title">Driver Balance: {{ driver.firstName }} {{ driver.lastName }}</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Balance Card -->
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="text-white-50">Current Balance</h5>
+                            <h2 class="text-white">₦{{ balance_info.current_balance|default:"0"|floatformat:2 }}</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="text-white-50">Total Earnings</h5>
+                            <h2 class="text-white">₦{{ balance_info.total_earnings|default:"0"|floatformat:2 }}</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <h5 class="text-white-50">Total Withdrawn</h5>
+                            <h2 class="text-white">₦{{ balance_info.total_withdrawn|default:"0"|floatformat:2 }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Update Balance Form -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Update Balance</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'update_driver_balance' driver.id %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label">Operation</label>
+                                    <select name="operation" class="form-select" required>
+                                        <option value="credit">Credit (Add)</option>
+                                        <option value="debit">Debit (Subtract)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Amount (₦)</label>
+                                    <input type="number" name="amount" class="form-control" step="0.01" min="0.01" placeholder="Enter amount" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Reason</label>
+                                    <input type="text" name="reason" class="form-control" placeholder="e.g., Bonus, Adjustment, Correction" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100" onclick="return confirm('Are you sure you want to update this driver\'s balance?')">
+                                    <i class="ri-wallet-line me-1"></i> Update Balance
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Recent Transactions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Type</th>
+                                            <th>Amount</th>
+                                            <th>Reason</th>
+                                            <th>Balance After</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for txn in transactions %}
+                                        <tr>
+                                            <td>{{ txn.dateCreated|default:"-" }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if txn.operation == 'credit' %}success{% else %}danger{% endif %}">
+                                                    {{ txn.operation|title }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="{% if txn.operation == 'credit' %}text-success{% else %}text-danger{% endif %}">
+                                                    {% if txn.operation == 'credit' %}+{% else %}-{% endif %}₦{{ txn.amount|floatformat:2 }}
+                                                </span>
+                                            </td>
+                                            <td>{{ txn.reason|default:"-" }}</td>
+                                            <td>₦{{ txn.newBalance|floatformat:2 }}</td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4">
+                                                <i class="ri-exchange-line fs-1 text-muted"></i>
+                                                <p class="text-muted mt-2">No transactions found</p>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

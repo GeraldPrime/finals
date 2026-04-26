@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="page-title-box">
+                        <h4 class="page-title">Ratings Moderation</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="text-muted fw-normal mt-0">Total Ratings</h5>
+                            <h3 class="my-2">{{ total_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <!-- Sorting & Filtering Controls -->
+                            <div class="row mb-3 align-items-end">
+                                <div class="col-md-5">
+                                    <label for="driverFilter" class="form-label">Filter Driver</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="ri-steering-2-line"></i></span>
+                                        <select class="form-select" id="driverFilter" onchange="updateRatingView()">
+                                            <option value="">All Drivers</option>
+                                            {% for driver in drivers %}
+                                                <option value="{{ driver.id }}" {% if selected_driver_id == driver.id %}selected{% endif %}>
+                                                    {{ driver.firstName }} {{ driver.lastName }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-7">
+                                    <label class="form-label">Sort</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">Sort By</span>
+                                        <select class="form-select" id="sortBy" onchange="updateRatingView()">
+                                            <option value="date" {% if sort_by == 'date' %}selected{% endif %}>Date</option>
+                                            <option value="driver_name" {% if sort_by == 'driver_name' %}selected{% endif %}>Driver Name</option>
+                                            <option value="customer_name" {% if sort_by == 'customer_name' %}selected{% endif %}>Customer Name</option>
+                                            <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Rating Score</option>
+                                        </select>
+                                        <select class="form-select" id="sortOrder" onchange="updateRatingView()">
+                                             <option value="desc" {% if order == 'desc' %}selected{% endif %}>Newest / Highest / Z-A</option>
+                                             <option value="asc" {% if order == 'asc' %}selected{% endif %}>Oldest / Lowest / A-Z</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover table-centered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Rating</th>
+                                            <th>Driver</th>
+                                            <th>Customer</th>
+                                            <th>Comment</th>
+                                            <th>Trip ID</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for rating in ratings %}
+                                        <tr>
+                                            <td>
+                                                {% for i in "12345" %}
+                                                    {% if forloop.counter <= rating.rating %}
+                                                        <i class="ri-star-fill text-warning"></i>
+                                                    {% else %}
+                                                        <i class="ri-star-line text-muted"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                                <span class="ms-1">({{ rating.rating }}/5)</span>
+                                            </td>
+                                            <td>{{ rating.driver_name|default:rating.driverId|default:"-" }}</td>
+                                            <td>{{ rating.customer_name|default:rating.customerId|default:"-" }}</td>
+                                            <td>
+                                                {% if rating.comment %}
+                                                    {{ rating.comment|truncatechars:50 }}
+                                                {% else %}
+                                                    <span class="text-muted">No comment</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if rating.tripId %}
+                                                    <code>{{ rating.tripId|slice:":8" }}...</code>
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <form method="post" action="{% url 'delete_rating' rating.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-soft-danger" onclick="return confirm('Delete this rating permanently?')">
+                                                        <i class="ri-delete-bin-line"></i> Delete
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="6" class="text-center py-4">
+                                                <i class="ri-star-line fs-1 text-muted"></i>
+                                                <p class="text-muted mt-2">No ratings found</p>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateRatingView() {
+    const driverId = document.getElementById('driverFilter').value;
+    const sortBy = document.getElementById('sortBy').value;
+    const sortOrder = document.getElementById('sortOrder').value;
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    if (driverId) urlParams.set('driver_id', driverId);
+    else urlParams.delete('driver_id');
+    
+    urlParams.set('sort_by', sortBy);
+    urlParams.set('order', sortOrder);
+    
+    window.location.search = urlParams.toString();
+}
+</script>
+{% endblock %}

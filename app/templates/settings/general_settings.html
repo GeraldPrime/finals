@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .settings-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        background: white;
+    }
+
+    .settings-header {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        color: white;
+        padding: 2rem;
+        margin: -1.5rem -1.5rem 2rem -1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 0.875rem 1rem;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        outline: none;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        color: white;
+        padding: 1rem 2.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        border: none;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-save:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        color: white;
+    }
+
+    .setting-group {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #e5e7eb;
+    }
+
+    .setting-group h5 {
+        color: #374151;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-check-input:checked {
+        background-color: #6366f1;
+        border-color: #6366f1;
+    }
+
+    .help-text {
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin-top: 0.25rem;
+    }
+
+    .alert {
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        border: none;
+        font-weight: 500;
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #065f46;
+        border-left: 4px solid #10b981;
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: #991b1b;
+        border-left: 4px solid #ef4444;
+    }
+</style>
+
+<div class="content-page">
+    <div class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <!-- Header -->
+                    <div class="card settings-card">
+                        <div class="settings-header">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div>
+                                    <h2 class="mb-2" style="font-weight: 700;">
+                                        <i class="ri-settings-3-line me-2"></i>
+                                        General Settings
+                                    </h2>
+                                    <p class="mb-0 opacity-90">Configure app-wide settings and support information</p>
+                                </div>
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <div class="stats-card">
+                                        <div class="icon">
+                                            <i class="ri-whatsapp-line"></i>
+                                        </div>
+                                        <div class="info">
+                                            <h4>Support</h4>
+                                            <p>Settings</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} mx-4 mb-4">
+                                    {% if message.tags == 'success' %}
+                                        <i class="ri-checkbox-circle-line me-2"></i>
+                                    {% else %}
+                                        <i class="ri-error-warning-line me-2"></i>
+                                    {% endif %}
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <div class="card-body">
+                            <form method="post">
+                                {% csrf_token %}
+
+                                <!-- WhatsApp Support Settings -->
+                                <div class="setting-group">
+                                    <h5>
+                                        <i class="ri-whatsapp-line text-success"></i>
+                                        WhatsApp Support
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="whatsappHelpline" class="form-label">
+                                                    <i class="ri-phone-line me-1"></i>
+                                                    WhatsApp Helpline Number *
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    class="form-control"
+                                                    id="whatsappHelpline"
+                                                    name="whatsappHelpline"
+                                                    value="{{ settings.whatsappHelpline|default:'' }}"
+                                                    placeholder="+2347012345678"
+                                                    pattern="^\+[1-9]\d{1,14}$"
+                                                    required>
+                                                <div class="help-text">
+                                                    Enter the WhatsApp number with country code (e.g., +2347012345678)
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="supportPhone" class="form-label">
+                                                    <i class="ri-phone-line me-1"></i>
+                                                    Support Phone Number
+                                                </label>
+                                                <input
+                                                    type="tel"
+                                                    class="form-control"
+                                                    id="supportPhone"
+                                                    name="supportPhone"
+                                                    value="{{ settings.supportPhone|default:'' }}"
+                                                    placeholder="+2347012345678">
+                                                <div class="help-text">
+                                                    Alternative phone number for support (optional)
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="d-flex justify-content-end gap-3 pt-3 border-top">
+                                    <a href="{% url 'home' %}" class="btn btn-light">
+                                        <i class="ri-arrow-left-line me-1"></i>
+                                        Back to Dashboard
+                                    </a>
+                                    <button type="submit" class="btn btn-save">
+                                        <i class="ri-save-line me-2"></i>
+                                        Save Settings
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form validation
+document.getElementById('whatsappHelpline').addEventListener('input', function() {
+    const value = this.value;
+    const isValid = /^\+[1-9]\d{1,14}$/.test(value);
+
+    if (value && !isValid) {
+        this.setCustomValidity('Please enter a valid international phone number starting with +');
+        this.classList.add('is-invalid');
+    } else {
+        this.setCustomValidity('');
+        this.classList.remove('is-invalid');
+    }
+});
+
+// Format WhatsApp number on blur
+document.getElementById('whatsappHelpline').addEventListener('blur', function() {
+    const value = this.value.trim();
+    if (value && !value.startsWith('+')) {
+        this.value = '+' + value.replace(/^\+/, '');
+    }
+});
+</script>
+
+{% endblock %}
